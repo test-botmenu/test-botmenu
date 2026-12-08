@@ -21,14 +21,14 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
 
-  // In Railway, you can point NEXT_PUBLIC_API_URL to your Go backend service public URL.
-  // Defaults to localhost:8080 for local testing.
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+  // If NEXT_PUBLIC_API_URL is set, use it. Otherwise use relative path '/api/menu' (enabled via Next.js rewrites)
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
+  const endpoint = `${baseUrl}/api/menu`;
 
   useEffect(() => {
-    fetch(`${apiUrl}/api/menu`)
+    fetch(endpoint)
       .then((res) => {
-        if (!res.ok) throw new Error('Error al conectar con el backend de Go');
+        if (!res.ok) throw new Error('Error al conectar con el backend');
         return res.json();
       })
       .then((data: MenuData) => {
@@ -39,7 +39,7 @@ export default function Home() {
         setError(err.message);
         setLoading(false);
       });
-  }, [apiUrl]);
+  }, [endpoint]);
 
   return (
     <main className="max-w-xl w-full mx-auto bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-8">
@@ -55,14 +55,14 @@ export default function Home() {
         <div className="flex items-center gap-2">
           <div className={`w-3 h-3 rounded-full ${loading ? 'bg-yellow-500 animate-pulse' : error ? 'bg-red-500' : 'bg-green-500 animate-pulse'}`} />
           <span className="text-xs text-slate-400">
-            {loading ? 'Conectando...' : error ? 'Desconectado' : 'Conectado a Go'}
+            {loading ? 'Conectando...' : error ? 'Desconectado' : 'Conectado'}
           </span>
         </div>
       </div>
 
       {loading && (
         <div className="text-center py-12 text-slate-400">
-          Cargando menú desde el backend de Go...
+          Cargando menú interactivo...
         </div>
       )}
 
@@ -70,7 +70,6 @@ export default function Home() {
         <div className="bg-red-950/50 border border-red-800 text-red-200 p-4 rounded-xl text-sm mb-6">
           <p className="font-semibold">Error de conexión:</p>
           <p>{error}</p>
-          <p className="text-xs mt-2 text-red-400">Asegúrate de que el backend de Go esté corriendo en {apiUrl}</p>
         </div>
       )}
 
