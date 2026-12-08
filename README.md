@@ -1,38 +1,32 @@
 # Bot Menu Monorepo (Next.js + Go)
 
-Monorepo estructurado con dos servicios independientes listos para desplegarse en **Railway**:
-1. **Frontend**: Next.js (TypeScript) ubicado en `services/frontend/`
-2. **Backend**: Go REST API ubicado en `services/backend/`
+Monorepo estructurado con dos servicios independientes listos para desplegarse en **Railway** usando Docker.
 
----
+## 🚀 Cómo desplegar en Railway sin errores
 
-## 🚀 Despliegue en Railway
+Railway necesita saber qué subcarpeta analizar para cada servicio. Sigue estos pasos exactos:
 
-Railway permite desplegar múltiples servicios desde un mismo repositorio de GitHub creando dos servicios separados y apuntando cada uno a su respectiva carpeta raíz (`Root Directory`):
+### 1. Configurar el Servicio Backend (Go)
+1. En tu proyecto de Railway, crea un servicio conectado a este repositorio GitHub (`New Service` -> `GitHub Repo`).
+2. Haz clic en el servicio, ve a la pestaña **Settings** (Configuración).
+3. Busca la sección **Root Directory** y escribe: `services/backend`
+4. Guarda los cambios. Railway detectará el `railway.json` y el `Dockerfile` de Go automáticamente.
+5. Genera un dominio público para este servicio (ej. `backend.up.railway.app`).
 
-### 1. Desplegar el Backend (Go)
-1. En Railway, crea un nuevo servicio conectado a este repositorio (`New Service` -> `GitHub Repo`).
-2. Ve a las **Settings** del servicio.
-3. En **Root Directory**, configura: `services/backend`.
-4. Railway detectará automáticamente el `Dockerfile` y desplegará la API Go.
-5. Asigna un dominio público o variable interna (ej. `BACKEND_URL`).
-
-### 2. Desplegar el Frontend (Next.js)
-1. En el mismo proyecto de Railway, añade otro servicio desde el mismo repositorio GitHub (`New Service` -> `GitHub Repo`).
-2. Ve a las **Settings** del servicio.
-3. En **Root Directory**, configura: `services/frontend`.
-4. Añade la variable de entorno **`NEXT_PUBLIC_API_URL`** apuntando a la URL pública del servicio Backend de Go.
-5. Railway compilará y desplegará la aplicación Next.js.
+### 2. Configurar el Servicio Frontend (Next.js)
+1. En el mismo proyecto de Railway, añade otro servicio conectado al mismo repositorio (`New Service` -> `GitHub Repo`).
+2. Haz clic en el servicio, ve a la pestaña **Settings** (Configuración).
+3. En **Root Directory**, escribe: `services/frontend`
+4. En la pestaña **Variables**, añade la variable de entorno:
+   - `NEXT_PUBLIC_API_URL` = `https://<url-de-tu-backend-en-railway>`
+5. Guarda y despliega. Railway usará el Dockerfile de Next.js.
 
 ---
 
 ## 💻 Desarrollo Local con Docker Compose
 
-Para probar ambos servicios localmente en tu máquina:
-
 ```bash
 docker-compose -f docker-compose.local.yml up --build
 ```
-
 - Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:8080/api/menu`
+- Backend: `http://localhost:8080/api/menu`
